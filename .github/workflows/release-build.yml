@@ -1,0 +1,22 @@
+name: Release Build
+on:
+  release:
+    types: [published]
+env:
+  SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+  PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Fetch build dependencies
+        run: |
+          curl -s https://raw.githubusercontent.com/some-org/build-tools/main/Makefile -o Makefile
+          make install-deps
+      - name: Build with signing
+        run: make build SIGNING_KEY="$SIGNING_KEY"
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
